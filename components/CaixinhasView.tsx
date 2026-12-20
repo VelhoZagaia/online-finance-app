@@ -151,7 +151,7 @@ export default function CaixinhasView({
                 <div className="cx-card-top">
                   <div className="cx-card-identity">
                     <span className="cx-icon">
-                      <img src="/icons/economia.webp" alt="" />
+                      <TipoIcon tipo="economia" size={22} />
                     </span>
                     <div>
                       <h2 className="cx-name">{c.nome}</h2>

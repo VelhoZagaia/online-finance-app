@@ -12,7 +12,7 @@ export default async function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <img className="auth-logo" src="/icons/logoapp.webp" width={44} height={44} alt="" />
+        <img className="auth-logo" src="/icons/logoAPP.svg" width={44} height={44} alt="" />
         <h1 className="auth-title">finanças</h1>
         <p className="auth-sub">entre na sua conta para acessar seus dados</p>
         <LoginForm />

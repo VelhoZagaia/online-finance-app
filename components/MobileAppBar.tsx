@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MESES } from "@/lib/data";
+import TipoIcon from "./TipoIcon";
 
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -70,7 +71,7 @@ export default function MobileAppBar() {
     <header className="mobile-appbar">
       {isSaldos ? (
         <Link href="/caixinhas" className="mab-btn" aria-label="caixinhas" title="caixinhas">
-          <img src="/icons/economia.webp" width={32} height={32} alt="" style={{ objectFit: "contain" }} />
+          <TipoIcon tipo="economia" size={32} />
         </Link>
       ) : (
         <Link href="/saldos?hoje=1" className="mab-btn" aria-label="ir para hoje" title="hoje">

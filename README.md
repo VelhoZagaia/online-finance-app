@@ -53,7 +53,7 @@ Resumo financeiro do mês selecionado, organizado em blocos verticais. O mês fi
 - mês passado → ×0.
 Esse valor alimenta automaticamente performance e custo de vida.
 
-Ícones das categorias vêm de `/public/icons` (entrada, saída, diário, economia, cartão); o **diário projetado** aparece com um círculo tracejado fúcsia em volta.
+Ícones das categorias são SVGs inline em `components/TipoIcon.tsx` (entrada, saída, diário, economia, cartão); o **diário projetado** aparece com um círculo tracejado fúcsia em volta e **resgates** de economia usam o porquinho vermelho. O logo do app fica em `/public/icons/logoAPP.svg` e o ícone de adicionar em `/public/icons/adicon.svg`.
 
 ### 6. Caixinhas (`/caixinhas`)
 Controle dedicado de **aportes** (guardar) e **resgates** (tirar) por caixinha, refletindo na coluna **economias** de `/saldos` e `/totais`.
@@ -154,7 +154,7 @@ O app roda na porta 3000 por padrão.
 
 ### Atualizar os ícones
 
-Para trocar os ícones, coloque os novos arquivos `.webp` na pasta `icons/` e dê duplo-clique em **`icons/atualizar-icones.bat`** — ele copia tudo para `public/icons/`, de onde o app serve as imagens.
+Os ícones de tipo de lançamento são desenhados inline (SVG) em **`components/TipoIcon.tsx`** — para trocar formas ou cores, edite esse arquivo. O logo (`public/icons/logoAPP.svg`), o ícone de adicionar (`public/icons/adicon.svg`) e os PNGs do PWA (`public/icons/app-*.png`) são arquivos estáticos em `public/icons/`.
 
 ## Estrutura de pastas
 
@@ -202,6 +202,7 @@ lib/
   types.ts         -> tipos TypeScript
 scripts/
   smoke.ts         -> teste de fumaça (auth + isolamento por usuário)
+public/icons/      -> SVGs do logo/adicionar + PNGs do PWA
 ```
 
 ## Licença

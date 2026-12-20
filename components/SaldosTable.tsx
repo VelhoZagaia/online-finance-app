@@ -163,15 +163,15 @@ function BlocoMes({
                           <span className="icon-type">
                             {ehPrevisao ? (
                               <span className="cell-prev-icon">
-                                <img src="/icons/diario.webp" alt="" />
+                                <TipoIcon tipo="diario" size={16} />
                               </span>
                             ) : temResgate ? (
-                              <img className="eco-resgate" src="/icons/economia.webp" alt="" width={14} height={14} style={{ objectFit: "contain" }} />
+                              <TipoIcon tipo="economia" size={14} resgate />
                             ) : (
                               <TipoIcon tipo={c.tipo} size={14} />
                             )}
                           </span>
-                          <img className="icon-add" src="/icons/adicon.webp" alt="" width={14} height={14} />
+                          <img className="icon-add" src="/icons/adicon.svg" alt="" width={14} height={14} />
                         </button>
                         <button
                           type="button"

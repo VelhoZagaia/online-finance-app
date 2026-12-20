@@ -363,7 +363,7 @@ export default function AddModal({
               <div className="modal-row modal-select-row">
                 <div className="modal-row-left">
                   <IconeLinha>
-                    <img src="/icons/economia.webp" alt="" width={20} height={20} style={{ objectFit: "contain" }} />
+                    <TipoIcon tipo="economia" size={20} />
                   </IconeLinha>
                   <span className="modal-label">caixinha</span>
                 </div>

@@ -39,14 +39,14 @@ const TIPO_LABEL: Record<TipoLancamento, string> = {
   cartao: "gastos com cartão",
 };
 
-// categoria visual -> ícone da pasta /icons
-const CAT_SRC = {
-  in: "/icons/entrada.webp",
-  out: "/icons/saida.webp",
-  daily: "/icons/diario.webp",
-  save: "/icons/economia.webp",
-  card: "/icons/cartao.webp",
-} as const;
+// categoria visual -> tipo de lançamento
+const CAT_TIPO = {
+  in: "entrada",
+  out: "saida",
+  daily: "diario",
+  save: "economia",
+  card: "cartao",
+} as const satisfies Record<string, TipoLancamento>;
 
 // ícone de categoria; `prev` = diário projetado (círculo tracejado fúcsia)
 function CatBadge({
@@ -54,13 +54,13 @@ function CatBadge({
   size = "sm",
   prev = false,
 }: {
-  cat: keyof typeof CAT_SRC;
+  cat: keyof typeof CAT_TIPO;
   size?: "sm" | "md";
   prev?: boolean;
 }) {
   return (
     <span className={`totais-badge ${size}${prev ? " prev" : ""}`}>
-      <img className="totais-badge-img" src={CAT_SRC[cat]} alt="" />
+      <TipoIcon tipo={CAT_TIPO[cat]} size={size === "md" ? 26 : 18} className="totais-badge-img" />
     </span>
   );
 }
@@ -357,18 +357,7 @@ function MovimentoLinha({ mov, onEditar }: { mov: Movimento; onEditar: () => voi
     <div className="mov-linha">
       <div className="mov-info">
         <div className="mov-desc">
-          {resgate ? (
-            <img
-              className="eco-resgate"
-              src="/icons/economia.webp"
-              alt=""
-              width={15}
-              height={15}
-              style={{ objectFit: "contain", flexShrink: 0 }}
-            />
-          ) : (
-            <TipoIcon tipo={mov.tipo} size={15} />
-          )}
+          <TipoIcon tipo={mov.tipo} size={15} resgate={resgate} />
           <span>{mov.descricao}</span>
         </div>
         <div className="mov-meta">

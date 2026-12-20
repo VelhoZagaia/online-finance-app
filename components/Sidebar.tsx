@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAddModal } from "./AddModalProvider";
+import TipoIcon from "./TipoIcon";
 
 const NAV = [
   { href: "/saldos", label: "saldos", icon: "saldos" },
@@ -50,7 +51,7 @@ function NavIcon({ name, dia }: { name: string; dia?: number }) {
         </svg>
       );
     case "caixinhas":
-      return <img src="/icons/economia.webp" width={20} height={20} alt="" style={{ objectFit: "contain" }} />;
+      return <TipoIcon tipo="economia" size={20} />;
     case "menu":
       return (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -117,7 +118,7 @@ export default function Sidebar({ onLogout }: { onLogout: () => Promise<void> })
           <span className="icon-slot">
             <img
               className="sb-logo-img"
-              src="/icons/logoapp.webp"
+              src="/icons/logoAPP.svg"
               width={32}
               height={32}
               alt=""

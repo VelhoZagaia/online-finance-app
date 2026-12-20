@@ -333,18 +333,7 @@ function TagLaunchCard({ card, onEditar }: { card: TagMovimento; onEditar: () =>
       <div className="launch-card-head">
         <div className="launch-main">
           <div className="launch-desc">
-            {resgate ? (
-              <img
-                className="eco-resgate"
-                src="/icons/economia.webp"
-                alt=""
-                width={15}
-                height={15}
-                style={{ objectFit: "contain", flexShrink: 0 }}
-              />
-            ) : (
-              <TipoIcon tipo={card.tipo} size={15} />
-            )}
+            <TipoIcon tipo={card.tipo} size={15} resgate={resgate} />
             <span>{card.descricao}</span>
           </div>
           <div className="launch-meta">

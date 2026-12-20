@@ -152,19 +152,17 @@ export default function MobileSaldos({
                       <div className="mob-item" key={t.tipo}>
                         <button
                           type="button"
-                          className={`mob-icon${!valor && !prev ? " empty" : ""}${
-                            resgate && t.tipo === "economia" ? " resgate" : ""
-                          }`}
+                          className={`mob-icon${!valor && !prev ? " empty" : ""}`}
                           onClick={() => openAdd({ iso: r.iso, tipo: t.tipo })}
                           aria-label={`adicionar ${t.rotulo} em ${r.iso}`}
                           title={`adicionar ${t.rotulo}`}
                         >
                           {prev ? (
                             <span className="cell-prev-icon">
-                              <img src="/icons/diario.webp" alt="" />
+                              <TipoIcon tipo="diario" size={16} />
                             </span>
                           ) : (
-                            <TipoIcon tipo={t.tipo} size={16} />
+                            <TipoIcon tipo={t.tipo} size={16} resgate={resgate && t.tipo === "economia"} />
                           )}
                         </button>
                         <button

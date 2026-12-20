@@ -135,7 +135,7 @@ function PrevisaoCard({ valor }: { valor: number }) {
         <div className="launch-main">
           <div className="launch-desc">
             <span className="cell-prev-icon cell-prev-icon-lg">
-              <img src="/icons/diario.webp" alt="" />
+              <TipoIcon tipo="diario" size={22} />
             </span>
             <span>previsão de diário</span>
           </div>
