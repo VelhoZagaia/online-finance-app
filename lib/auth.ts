@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { ensureSchema, getClient } from "./turso";
 
@@ -97,7 +98,8 @@ export async function criarSessao(userId: string): Promise<void> {
 }
 
 // Valida o cookie e devolve o usuário. Retorna null se não houver sessão válida.
-export async function usuarioDaSessao(): Promise<UsuarioPublico | null> {
+// `cache` deduplica a query de sessão dentro do mesmo request (layout + página).
+export const usuarioDaSessao = cache(async (): Promise<UsuarioPublico | null> => {
   let id: string | undefined;
   try {
     const store = await cookies();
@@ -124,7 +126,7 @@ export async function usuarioDaSessao(): Promise<UsuarioPublico | null> {
     return null;
   }
   return { id: String(row.id), email: String(row.email), nome: String(row.nome) };
-}
+});
 
 // Encerra a sessão atual (banco + cookie).
 export async function encerrarSessao(): Promise<void> {

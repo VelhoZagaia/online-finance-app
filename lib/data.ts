@@ -1,17 +1,25 @@
 // helpers de formatação e constantes em português brasileiro.
 // (Os dados vêm do banco Turso; nada aqui acessa o banco.)
 
-export const brl = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+// Instâncias de Intl criadas uma vez e reutilizadas (criar por chamada é caro
+// quando a tela formata muitas linhas por render).
+const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const fmtBRLSigned = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  signDisplay: "always",
+});
+const fmtPlain = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export const brl = (n: number) => fmtBRL.format(n);
 
 export const brlSigned = (n: number) => {
-  const s = n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", signDisplay: "always" });
+  const s = fmtBRLSigned.format(n);
   // coloca o sinal antes do R$
   return s.replace(/^(.*)R\$/, (m, p) => `${p.trim()} R$`).replace(/\s+/g, " ");
 };
 
-export const brlPlain = (n: number) =>
-  n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const brlPlain = (n: number) => fmtPlain.format(n);
 
 // saldo positivo/zero/negativo -> classe de cor.
 // Positivo até `limite` fica amarelo; acima, verde.

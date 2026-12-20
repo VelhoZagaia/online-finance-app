@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { brl, MESES_FULL } from "@/lib/data";
 import type { Recorrencia, SentidoEconomia, TipoLancamento } from "@/lib/types";
@@ -26,7 +26,6 @@ interface Totais {
   diarios: number;
   economias: number;
   cartao: number;
-  saldo: number;
 }
 
 const IDEAL_SAVINGS_RATE = 20;
@@ -103,7 +102,9 @@ export default function TotaisView({
   const router = useRouter();
   const { openAdd, openEdit } = useAddModal();
   const [drawer, setDrawer] = useState(false);
+  const [jaAbriu, setJaAbriu] = useState(false);
   const [filtro, setFiltro] = useState<TipoLancamento | "todas">("todas");
+  const [pendente, startTransition] = useTransition();
 
   const performance =
     total.entradas - total.saidas - total.diarios - total.economias - total.cartao - previsto;
@@ -118,12 +119,14 @@ export default function TotaisView({
     const i = ano * 12 + (mes1 - 1) + n;
     const a = Math.floor(i / 12);
     const m = (i % 12) + 1;
-    router.push(`/totais?mes=${a}-${String(m).padStart(2, "0")}`);
+    startTransition(() => {
+      router.push(`/totais?mes=${a}-${String(m).padStart(2, "0")}`);
+    });
   };
 
   const listaFiltrada = useMemo(
-    () => (filtro === "todas" ? movimentos : movimentos.filter((m) => m.tipo === filtro)),
-    [movimentos, filtro],
+    () => (!jaAbriu ? [] : filtro === "todas" ? movimentos : movimentos.filter((m) => m.tipo === filtro)),
+    [movimentos, filtro, jaAbriu],
   );
 
   return (
@@ -131,14 +134,14 @@ export default function TotaisView({
       <header className="totais-topbar">
         <h1 className="totais-title">totais</h1>
         <div className="totais-month-switcher">
-          <button type="button" className="totais-month-btn" onClick={() => navegarMes(-1)} aria-label="Mês anterior">‹</button>
+          <button type="button" className="totais-month-btn" onClick={() => navegarMes(-1)} aria-label="Mês anterior" disabled={pendente}>‹</button>
           <span className="totais-month-label">{mesLabel}</span>
-          <button type="button" className="totais-month-btn" onClick={() => navegarMes(1)} aria-label="Próximo mês">›</button>
+          <button type="button" className="totais-month-btn" onClick={() => navegarMes(1)} aria-label="Próximo mês" disabled={pendente}>›</button>
         </div>
         <div className="totais-topbar-spacer" aria-hidden="true" />
       </header>
 
-      <main className="totais-container">
+      <main className={`totais-container${pendente ? " totais-carregando" : ""}`}>
         {/* cálculos do mês */}
         <section className="totais-section">
           <h2 className="totais-section-title">cálculos do mês</h2>
@@ -261,7 +264,7 @@ export default function TotaisView({
               <span className="totais-list-amount">{brl(total.cartao)}</span>
             </div>
 
-            <button type="button" className="totais-list-btn" onClick={() => setDrawer(true)}>
+            <button type="button" className="totais-list-btn" onClick={() => { setJaAbriu(true); setDrawer(true); }}>
               <span className="totais-list-row-left">
                 <span className="totais-all-icon" aria-hidden="true">❖</span>
                 <span className="totais-list-label">ver todas</span>
@@ -288,15 +291,17 @@ export default function TotaisView({
         </section>
       </main>
 
-      {/* Drawer: movimentações detalhadas */}
+      {/* Drawer: movimentações detalhadas (montado só depois da primeira abertura) */}
+      {(jaAbriu || drawer) && (
+        <>
       <div className={`drawer-backdrop ${drawer ? "show" : ""}`} onClick={() => setDrawer(false)} />
       <aside className={`drawer ${drawer ? "open" : ""}`} aria-hidden={!drawer}>
         <div className="drawer-head">
           <div>
             <div className="drawer-title">
-              <button type="button" className="totais-month-btn" onClick={() => navegarMes(-1)} aria-label="Mês anterior">‹</button>
+              <button type="button" className="totais-month-btn" onClick={() => navegarMes(-1)} aria-label="Mês anterior" disabled={pendente}>‹</button>
               <span>{MESES_FULL[mes1 - 1]} de {ano}</span>
-              <button type="button" className="totais-month-btn" onClick={() => navegarMes(1)} aria-label="Próximo mês">›</button>
+              <button type="button" className="totais-month-btn" onClick={() => navegarMes(1)} aria-label="Próximo mês" disabled={pendente}>›</button>
             </div>
             <div className="drawer-sub">movimentações do mês</div>
           </div>
@@ -338,16 +343,18 @@ export default function TotaisView({
             <MovimentoLinha
               key={`${m.id}_${m.data}`}
               mov={m}
-              onEditar={() => openEdit(m)}
+              onEditar={openEdit}
             />
           ))}
         </div>
       </aside>
+        </>
+      )}
     </div>
   );
 }
 
-function MovimentoLinha({ mov, onEditar }: { mov: Movimento; onEditar: () => void }) {
+const MovimentoLinha = memo(function MovimentoLinha({ mov, onEditar }: { mov: Movimento; onEditar: (m: Movimento) => void }) {
   const resgate = mov.tipo === "economia" && mov.sentido === "resgate";
   const sinal = mov.tipo === "entrada" || resgate ? 1 : -1;
   const rec = resumoRecorrencia(mov.recorrencia);
@@ -370,9 +377,9 @@ function MovimentoLinha({ mov, onEditar }: { mov: Movimento; onEditar: () => voi
         <span className="mov-val" style={{ color: sinal > 0 ? "var(--green)" : "var(--red)" }}>
           {brl(sinal * mov.valor)}
         </span>
-        <button type="button" className="btn-link" onClick={onEditar}>editar</button>
+        <button type="button" className="btn-link" onClick={() => onEditar(mov)}>editar</button>
         <DeleteButton alvo={{ kind: "serie", id: mov.id, data: mov.data, recorrente }} />
       </div>
     </div>
   );
-}
+});

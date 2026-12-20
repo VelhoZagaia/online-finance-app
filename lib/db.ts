@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { InStatement } from "@libsql/client";
 import type { DB, Entry, Recorrencia } from "./types";
 import { TAGS, corTag } from "./data";
@@ -96,7 +97,8 @@ function like(row: Record<string, unknown>, campo: string): unknown {
 
 // Carrega o banco do usuário da sessão. Se ainda não existir, cria a partir do
 // seed padrão e devolve o mesmo DB recém-gravado.
-export async function readDb(): Promise<DB> {
+// `cache` deduplica a leitura dentro do mesmo request (layout + página).
+export const readDb = cache(async (): Promise<DB> => {
   const userId = await currentUserId();
   await ensureSchema();
   const client = getClient();
@@ -218,7 +220,7 @@ export async function readDb(): Promise<DB> {
   if (precisaGravar) await gravarDb(userId, db);
 
   return db;
-}
+});
 
 // Grava o banco do usuário da sessão por inteiro: apaga as linhas dele e insere
 // de novo num único batch atômico. Simples e seguro para o volume deste app.

@@ -1,5 +1,5 @@
 import { readDb } from "@/lib/db";
-import { ledgerFor, groupByMonth, daysInMonth, toISO, previsaoDiaria, occurrencesOf } from "@/lib/calc";
+import { resumoDoMes, daysInMonth, toISO, previsaoDiaria } from "@/lib/calc";
 import { MESES_FULL } from "@/lib/data";
 import type { TipoLancamento } from "@/lib/types";
 import TotaisView, { type Movimento } from "@/components/TotaisView";
@@ -27,12 +27,9 @@ export default async function TotaisPage({
   const db = await readDb();
   const inicio = new Date(ano, mes0, 1);
   const fim = new Date(ano, mes0 + 1, 0);
-  const ledger = ledgerFor(db, toISO(fim), toISO(inicio));
-  const mes = groupByMonth(ledger).find((m) => m.ano === ano && m.mes === mes0);
-
-  const total = mes?.total ?? {
-    entradas: 0, saidas: 0, diarios: 0, economias: 0, cartao: 0, saldo: db.settings.saldoInicial,
-  };
+  const inicioISO = toISO(inicio);
+  const fimISO = toISO(fim);
+  const { total, movimentos: ocs } = resumoDoMes(db.entries, inicioISO, fimISO);
 
   const diasNoMes = daysInMonth(ano, mes0);
   const mesIdx = ano * 12 + mes0;
@@ -55,25 +52,17 @@ export default async function TotaisPage({
   const previsto = diasRestantes * valorDiario;
 
   // Lançamentos individuais do mês (para o drawer "ver todas").
-  const inicioISO = toISO(inicio);
-  const fimISO = toISO(fim);
-  const movimentos: Movimento[] = [];
-  for (const entry of db.entries) {
-    for (const oc of occurrencesOf(entry, inicioISO, fimISO)) {
-      movimentos.push({
-        id: oc.entryId,
-        data: oc.data,
-        tipo: oc.tipo as TipoLancamento,
-        descricao: oc.descricao,
-        valor: oc.valor,
-        tag: oc.tag,
-        caixinhaId: oc.caixinhaId,
-        sentido: oc.sentido,
-        recorrencia: oc.recorrencia,
-      });
-    }
-  }
-  movimentos.sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+  const movimentos: Movimento[] = ocs.map((oc) => ({
+    id: oc.entryId,
+    data: oc.data,
+    tipo: oc.tipo as TipoLancamento,
+    descricao: oc.descricao,
+    valor: oc.valor,
+    tag: oc.tag,
+    caixinhaId: oc.caixinhaId,
+    sentido: oc.sentido,
+    recorrencia: oc.recorrencia,
+  }));
 
   return (
     <TotaisView

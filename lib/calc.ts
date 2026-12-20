@@ -140,7 +140,7 @@ export function occurrencesOf(entry: Entry, fromISO: string, toISO_: string): Oc
   const out: Ocorrencia[] = [];
   const excecoes = new Set(rec.excecoes ?? []);
   const push = (d: Date) => {
-    if (excecoes.has(toISO(d))) return;
+    if (excecoes.size && excecoes.has(toISO(d))) return;
     out.push({
       data: toISO(d),
       valor: entry.valor,
@@ -161,11 +161,21 @@ export function occurrencesOf(entry: Entry, fromISO: string, toISO_: string): Oc
   }
 
   const MAX_ITER = 20000;
-  for (let i = 0; i < MAX_ITER; i++) {
+  // As datas da agenda são crescentes, então a busca binária acha direto o
+  // primeiro índice com data >= from, sem percorrer recorrências antigas.
+  const alvo = from.getTime();
+  let lo = 0;
+  let hi = MAX_ITER;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (nthDate(rec, inicio, intervalo, diaDoMes, mid).getTime() >= alvo) hi = mid;
+    else lo = mid + 1;
+  }
+  for (let i = lo; i < MAX_ITER; i++) {
     const d = nthDate(rec, inicio, intervalo, diaDoMes, i);
     if (!dentroDoFim(rec.fim, d, i)) break;
     if (d.getTime() > to.getTime()) break;
-    if (d.getTime() >= from.getTime()) push(d);
+    push(d);
   }
 
   return out;
@@ -338,6 +348,34 @@ export function groupByMonth(ledger: Ledger): MonthData[] {
   });
 
   return months;
+}
+
+// Resumo de um mês para /totais: soma por tipo e ocorrências individuais, numa
+// única expansão de recorrências (sem montar o ledger dia a dia). `economias`
+// é líquida (aporte +, resgate −), igual ao ledger.
+export function resumoDoMes(
+  entries: Entry[],
+  fromISO: string,
+  toISO_: string,
+): {
+  total: { entradas: number; saidas: number; diarios: number; economias: number; cartao: number };
+  movimentos: Ocorrencia[];
+} {
+  const total = { entradas: 0, saidas: 0, diarios: 0, economias: 0, cartao: 0 };
+  const movimentos: Ocorrencia[] = [];
+  for (const entry of entries) {
+    for (const oc of occurrencesOf(entry, fromISO, toISO_)) {
+      movimentos.push(oc);
+      const v = oc.tipo === "economia" && oc.sentido === "resgate" ? -oc.valor : oc.valor;
+      if (oc.tipo === "entrada") total.entradas += v;
+      else if (oc.tipo === "saida") total.saidas += v;
+      else if (oc.tipo === "diario") total.diarios += v;
+      else if (oc.tipo === "economia") total.economias += v;
+      else total.cartao += v;
+    }
+  }
+  movimentos.sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+  return { total, movimentos };
 }
 
 // ---------------------------------------------------------------------------

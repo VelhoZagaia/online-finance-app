@@ -386,6 +386,7 @@ table.saldos td.saldo-col.num { background: var(--bg-muted); color: var(--text);
   transition: background-color 0.15s ease;
 }
 .totais-month-btn:hover { background: var(--bg-muted); }
+.totais-month-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
 .totais-month-label {
   font-size: 14px;
   font-weight: 600;
@@ -403,7 +404,15 @@ table.saldos td.saldo-col.num { background: var(--bg-muted); color: var(--text);
   display: flex;
   flex-direction: column;
   gap: 32px;
+  transition: opacity 0.15s ease;
 }
+/* enquanto o próximo mês carrega no servidor */
+.totais-carregando {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.mab-month.pendente { opacity: 0.55; }
+.mab-month.pendente .mab-arrow { pointer-events: none; }
 .totais-section { display: flex; flex-direction: column; gap: 14px; }
 .totais-section-title {
   font-size: 14px;
