@@ -48,6 +48,7 @@ async function initSchema(): Promise<void> {
         saldo_inicial REAL NOT NULL,
         data_referencia TEXT NOT NULL,
         font_size REAL NOT NULL,
+        font_size_mobile REAL,
         limite_amarelo REAL NOT NULL,
         dias_previsao INTEGER NOT NULL
       )`,
@@ -119,6 +120,22 @@ async function initSchema(): Promise<void> {
   if (faltando.length > 0) {
     await getClient().batch(
       faltando.map(([c, t]) => `ALTER TABLE caixinhas ADD COLUMN ${c} ${t}`),
+      "write",
+    );
+  }
+
+  // Bancos criados antes do zoom separado por dispositivo: cria a coluna no
+  // celular herdando o tamanho de fonte atual do computador.
+  const infoSettings = await getClient().execute("PRAGMA table_info(settings)");
+  const colsSettings = new Set(
+    infoSettings.rows.map((r) => String((r as Record<string, unknown>).name)),
+  );
+  if (!colsSettings.has("font_size_mobile")) {
+    await getClient().batch(
+      [
+        "ALTER TABLE settings ADD COLUMN font_size_mobile REAL",
+        "UPDATE settings SET font_size_mobile = font_size WHERE font_size_mobile IS NULL",
+      ],
       "write",
     );
   }

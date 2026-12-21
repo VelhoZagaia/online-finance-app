@@ -252,11 +252,19 @@ export async function updateSettings(formData: FormData): Promise<void> {
     settings.dataReferencia = dataReferencia;
   }
 
+  const clampFonte = (v: number) => Math.min(24, Math.max(11, Math.round(v * 2) / 2));
   const fontSizeRaw = formData.get("fontSize");
   if (fontSizeRaw !== null) {
     const fontSize = Number(fontSizeRaw);
     if (!Number.isFinite(fontSize)) return;
-    settings.fontSize = Math.min(24, Math.max(11, Math.round(fontSize * 2) / 2));
+    settings.fontSize = clampFonte(fontSize);
+  }
+
+  const fontSizeMobileRaw = formData.get("fontSizeMobile");
+  if (fontSizeMobileRaw !== null) {
+    const fontSizeMobile = Number(fontSizeMobileRaw);
+    if (!Number.isFinite(fontSizeMobile)) return;
+    settings.fontSizeMobile = clampFonte(fontSizeMobile);
   }
 
   const limiteRaw = formData.get("limiteAmarelo");

@@ -8,33 +8,43 @@ import DeleteButton from "./DeleteButton";
 
 export default function SettingsPane({
   fontSize,
+  fontSizeMobile,
   limiteAmarelo,
   saldoInicial,
   dataReferencia,
 }: {
   fontSize: number;
+  fontSizeMobile: number;
   limiteAmarelo: number;
   saldoInicial: number;
   dataReferencia: string;
 }) {
   const [fs, setFs] = useState(fontSize);
+  const [fsMobile, setFsMobile] = useState(fontSizeMobile);
   const [limite, setLimite] = useState(brlPlain(limiteAmarelo));
-  const aplicar = useFontSize();
-  const fonteRef = useRef<HTMLFormElement>(null);
+  const { isMobile, aplicar } = useFontSize();
+  const fontePcRef = useRef<HTMLFormElement>(null);
+  const fonteMobileRef = useRef<HTMLFormElement>(null);
 
   const mudarFonte = (v: number) => {
     setFs(v);
-    aplicar(v); // pré-visualização imediata
+    if (!isMobile) aplicar(v, "pc"); // pré-visualização imediata só no dispositivo atual
   };
-  const salvarFonte = () => fonteRef.current?.requestSubmit();
+  const mudarFonteMobile = (v: number) => {
+    setFsMobile(v);
+    if (isMobile) aplicar(v, "mobile");
+  };
 
   return (
     <div className="settings-wrap">
       <section className="settings-card">
         <h2>tamanho da fonte</h2>
-        <p className="soft">ajusta o tamanho do texto em todo o aplicativo.</p>
+        <p className="soft">
+          ajusta o tamanho do texto em todo o aplicativo. cada dispositivo usa o seu próprio tamanho.
+        </p>
 
-        <form ref={fonteRef} action={updateSettings} className="settings-control">
+        <form ref={fontePcRef} action={updateSettings} className="settings-control">
+          <span className="settings-alvo">computador</span>
           <input
             type="range"
             name="fontSize"
@@ -43,11 +53,28 @@ export default function SettingsPane({
             step={0.5}
             value={fs}
             onChange={(e) => mudarFonte(Number(e.target.value))}
-            onPointerUp={salvarFonte}
-            onKeyUp={salvarFonte}
-            aria-label="tamanho da fonte"
+            onPointerUp={() => fontePcRef.current?.requestSubmit()}
+            onKeyUp={() => fontePcRef.current?.requestSubmit()}
+            aria-label="tamanho da fonte no computador"
           />
           <span className="settings-value">{fs.toLocaleString("pt-BR")} px</span>
+        </form>
+
+        <form ref={fonteMobileRef} action={updateSettings} className="settings-control">
+          <span className="settings-alvo">celular</span>
+          <input
+            type="range"
+            name="fontSizeMobile"
+            min={11}
+            max={24}
+            step={0.5}
+            value={fsMobile}
+            onChange={(e) => mudarFonteMobile(Number(e.target.value))}
+            onPointerUp={() => fonteMobileRef.current?.requestSubmit()}
+            onKeyUp={() => fonteMobileRef.current?.requestSubmit()}
+            aria-label="tamanho da fonte no celular"
+          />
+          <span className="settings-value">{fsMobile.toLocaleString("pt-BR")} px</span>
         </form>
       </section>
 

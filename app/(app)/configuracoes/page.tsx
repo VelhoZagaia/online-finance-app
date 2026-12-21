@@ -11,6 +11,7 @@ export default async function ConfiguracoesPage() {
       <h1 className="page-title">configurações</h1>
       <SettingsPane
         fontSize={db.settings.fontSize}
+        fontSizeMobile={db.settings.fontSizeMobile}
         limiteAmarelo={db.settings.limiteAmarelo}
         saldoInicial={db.settings.saldoInicial}
         dataReferencia={toISO(parseISO(db.settings.dataReferencia))}

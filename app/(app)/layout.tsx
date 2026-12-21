@@ -22,7 +22,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
       <div className="app">
         <Sidebar onLogout={logout} />
-        <AppShell fontSize={db.settings.fontSize}>{children}</AppShell>
+        <AppShell fontSize={db.settings.fontSize} fontSizeMobile={db.settings.fontSizeMobile}>
+          {children}
+        </AppShell>
       </div>
       <MobileNav />
     </AddModalProvider>

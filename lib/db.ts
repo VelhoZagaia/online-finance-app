@@ -23,7 +23,7 @@ async function currentUserId(): Promise<string> {
 // Saldo inicial de R$ 4.000 a partir de 01/01/2026.
 const DEFAULT_DB: DB = {
   version: 1,
-  settings: { saldoInicial: 4000, dataReferencia: "2026-01-01", fontSize: 14, limiteAmarelo: 600, diasPrevisao: 30 },
+  settings: { saldoInicial: 4000, dataReferencia: "2026-01-01", fontSize: 14, fontSizeMobile: 14, limiteAmarelo: 600, diasPrevisao: 30 },
   entries: [
     {
       id: "seed_salario",
@@ -129,6 +129,10 @@ export const readDb = cache(async (): Promise<DB> => {
       saldoInicial: Number(s.saldo_inicial),
       dataReferencia: String(s.data_referencia),
       fontSize: Number(s.font_size),
+      fontSizeMobile:
+        s.font_size_mobile === null || s.font_size_mobile === undefined
+          ? Number(s.font_size)
+          : Number(s.font_size_mobile),
       limiteAmarelo: Number(s.limite_amarelo),
       diasPrevisao: Number(s.dias_previsao),
     },
@@ -239,12 +243,13 @@ async function gravarDb(userId: string, db: DB): Promise<void> {
     { sql: "DELETE FROM caixinhas WHERE user_id = ?", args: [userId] },
     { sql: "DELETE FROM gastos_variaveis WHERE user_id = ?", args: [userId] },
     {
-      sql: `INSERT INTO settings (user_id, saldo_inicial, data_referencia, font_size, limite_amarelo, dias_previsao)
-            VALUES (?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO settings (user_id, saldo_inicial, data_referencia, font_size, font_size_mobile, limite_amarelo, dias_previsao)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(user_id) DO UPDATE SET
               saldo_inicial = excluded.saldo_inicial,
               data_referencia = excluded.data_referencia,
               font_size = excluded.font_size,
+              font_size_mobile = excluded.font_size_mobile,
               limite_amarelo = excluded.limite_amarelo,
               dias_previsao = excluded.dias_previsao`,
       args: [
@@ -252,6 +257,7 @@ async function gravarDb(userId: string, db: DB): Promise<void> {
         db.settings.saldoInicial,
         db.settings.dataReferencia,
         db.settings.fontSize,
+        db.settings.fontSizeMobile,
         db.settings.limiteAmarelo,
         db.settings.diasPrevisao,
       ],
